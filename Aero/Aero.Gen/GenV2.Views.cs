@@ -62,7 +62,11 @@ namespace Aero.Gen
         }
 
         private void GenerateViewNullableFields(int numNullableFields) =>
-            ViewNullableFieldsFor(numNullableFields, (i) => AddLine($"private byte {NULLABLE_FIELD_BASE_NAME}_{i} = 0xFF;"));
+            ViewNullableFieldsFor(numNullableFields, (i) =>
+            {
+                var usedBits = Math.Min(8, numNullableFields - (i - 1) * 8);
+                AddLine($"private byte {NULLABLE_FIELD_BASE_NAME}_{i} = 0x{(1 << usedBits) - 1:X2};");
+            });
 
         private void GenerateViewNullableFieldPacker(int numNullableFields) =>
             ViewNullableFieldsFor(numNullableFields, (i) => AddLine($"buffer[offset++] = {NULLABLE_FIELD_BASE_NAME}_{i};"));

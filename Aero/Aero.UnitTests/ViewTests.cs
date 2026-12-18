@@ -25,6 +25,20 @@ namespace Aero.UnitTests
         [AeroNullable] public int TestValueNullable;
     }
 
+    [Aero(AeroGenTypes.View)]
+    public partial class ViewWithNineNullables
+    {
+        [AeroNullable] public byte Nullable1;
+        [AeroNullable] public byte Nullable2;
+        [AeroNullable] public byte Nullable3;
+        [AeroNullable] public byte Nullable4;
+        [AeroNullable] public byte Nullable5;
+        [AeroNullable] public byte Nullable6;
+        [AeroNullable] public byte Nullable7;
+        [AeroNullable] public byte Nullable8;
+        [AeroNullable] public byte Nullable9;
+    }
+
     public class ViewTests
     {
         [SetUp]
@@ -152,7 +166,7 @@ namespace Aero.UnitTests
 
             var bytes = new byte[]
             {
-                0xFF,
+                0x01,
                 0x01, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x40,
                 0x00, 0x00, 0x00, 0x00,
@@ -182,7 +196,7 @@ namespace Aero.UnitTests
 
             var bytes = new byte[]
             {
-                254,
+                0x00,
                 0x01, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x40,
                 0x00, 0x00, 0x00, 0x00,
@@ -197,6 +211,29 @@ namespace Aero.UnitTests
             }
 
             Assert.Fail();
+        }
+
+        [Test]
+        public void ViewPacksSpareNullableBitsAsZeroTest()
+        {
+            var test = new ViewWithNineNullables();
+
+            var packedBuffer = new byte[test.GetPackedSize()];
+            test.Pack(packedBuffer);
+            Assert.That(packedBuffer, Is.EqualTo(new byte[] {0xFF, 0x01}));
+
+            test.Nullable2Prop = 5;
+            test.Nullable9Prop = 7;
+
+            packedBuffer = new byte[test.GetPackedSize()];
+            test.Pack(packedBuffer);
+            Assert.That(packedBuffer, Is.EqualTo(new byte[] {0xFD, 0x00, 0x05, 0x07}));
+
+            test.Nullable9Prop = null;
+
+            packedBuffer = new byte[test.GetPackedSize()];
+            test.Pack(packedBuffer);
+            Assert.That(packedBuffer, Is.EqualTo(new byte[] {0xFD, 0x01, 0x05}));
         }
 
         [Test]
